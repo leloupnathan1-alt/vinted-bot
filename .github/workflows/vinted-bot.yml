@@ -35,6 +35,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
+      - run: python test_marche.py || true
       - run: python bot.py
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
