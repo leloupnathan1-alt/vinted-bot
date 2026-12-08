@@ -32,16 +32,16 @@
     "active": true
   },
   {
-    "nom": "Carhartt vestes",
-    "lien": "https://www.vinted.fr/catalog?search_text=carhartt%20veste&order=newest_first",
+    "nom": "Carhartt",
+    "lien": "https://www.vinted.fr/catalog?search_text=carhartt&order=newest_first",
     "prix_max": 30,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
     "active": true
   },
   {
-    "nom": "The North Face doudounes",
-    "lien": "https://www.vinted.fr/catalog?search_text=north%20face%20doudoune&order=newest_first",
+    "nom": "The North Face",
+    "lien": "https://www.vinted.fr/catalog?search_text=the%20north%20face&order=newest_first",
     "prix_max": 50,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
