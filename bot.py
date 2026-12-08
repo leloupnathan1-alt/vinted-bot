@@ -300,7 +300,7 @@ def poster_dans_fil(payload, fils, nom_fil):
 
 
 def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire, fils=None,
-                    serveur=None, categorie=None):
+                    serveur=None, categorie=None, page=None):
     p = prix(item)
     url = item.get("url") or f"{domaine}/items/{item['id']}"
     if url.startswith("/"):
@@ -370,7 +370,8 @@ def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire, fils=N
             serveur_discord.noter_top(serveur.etat, item, round((1 - p / mediane) * 100), p, nom_recherche)
         for cle in serveur_discord.router(item, bonne_affaire, p, categorie, nom_recherche):
             serveur.poster(cle, payload)
-        serveur.poster_marque(nom_recherche, payload)
+        if not serveur.poster("page:" + (page or nom_recherche), payload):
+            serveur.poster_marque(nom_recherche, payload)  # secours : fil du forum
         time.sleep(0.3)
         return
     _poster(payload)  # salon « toutes les annonces »
@@ -403,7 +404,7 @@ def main():
     if BOT_TOKEN:
         try:
             serveur = serveur_discord.ServeurDiscord(BOT_TOKEN, fils.setdefault("_serveur", {}))
-            serveur.installer()
+            serveur.installer(pages=[r.get("page") or r["nom"] for r in recherches if r.get("active", True)])
         except Exception as e:
             print(f"⚠️ Organisation du serveur Discord impossible : {e}")
             serveur = None
@@ -458,7 +459,7 @@ def main():
             if postes >= MAX_POSTS_PAR_RECHERCHE:
                 break
             envoyer_discord(item, domaine, nom, mediane, bonne, fils,
-                            serveur=serveur, categorie=rech.get("categorie"))
+                            serveur=serveur, categorie=rech.get("categorie"), page=rech.get("page"))
             postes += 1
 
         ids = [i["id"] for i in items if "id" in i]

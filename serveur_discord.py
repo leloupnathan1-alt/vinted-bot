@@ -41,6 +41,13 @@ STRUCTURE.append(("🧾 MON BUSINESS", [
     ("discussion", "💬-discussion", "Pour discuter, poser des questions, partager des trouvailles"),
 ]))
 CATEGORIE_MARQUES = "🏷️ PAR MARQUE"
+CATEGORIE_PAGES = "🏷️ PAGES MARQUES"
+
+
+def nom_page(page):
+    import unicodedata
+    t = unicodedata.normalize("NFKD", page).encode("ascii", "ignore").decode().lower()
+    return "🏷️-" + "-".join("".join(c if c.isalnum() else " " for c in t).split())
 MARQUES_LUXE = {"Moncler", "Canada Goose", "Stone Island", "Burberry", "Arc'teryx"}
 TAILLES_L = {"L", "XL", "XXL", "XXXL", "3XL", "2XL"}
 FORUM_MARQUES = "marques"
@@ -142,8 +149,8 @@ class ServeurDiscord:
         return serveurs[0]["id"]
 
     # ---------- création de la structure ----------
-    def installer(self):
-        """Crée ce qui manque (catégories, salons, forum, message d'accueil)."""
+    def installer(self, pages=()):
+        """Crée ce qui manque (catégories, salons, pages marques, message d'accueil)."""
         r = self._req("GET", f"/guilds/{self.guild}/channels")
         r.raise_for_status()
         existants = r.json()
@@ -195,6 +202,26 @@ class ServeurDiscord:
                 self.etat["salons"]["forum"] = cid
         self._cat_marques = categorie(CATEGORIE_MARQUES)
         self._par_nom = par_nom
+
+        # une page (salon) par marque
+        if pages:
+            cat_pages = categorie(CATEGORIE_PAGES)
+            for page in sorted(set(pages)):
+                cle = "page:" + page
+                if cle in self.etat["salons"]:
+                    continue
+                nom = nom_page(page)
+                cid = par_nom.get((cat_pages, nom))
+                if not cid:
+                    r = self._req("POST", f"/guilds/{self.guild}/channels",
+                                  json={"name": nom, "type": 0, "parent_id": cat_pages,
+                                        "topic": f"Toutes les annonces {page} repérées par le bot"})
+                    if r.status_code >= 300:
+                        print(f"  (page {page} impossible : {r.status_code})")
+                        continue
+                    cid = r.json()["id"]
+                    print(f"  ➕ page créée : #{nom}")
+                self.etat["salons"][cle] = cid
 
         postes = self.etat.setdefault("messages_postes", [])
         if self.etat.get("bienvenue_postee") and "bienvenue" not in postes:
