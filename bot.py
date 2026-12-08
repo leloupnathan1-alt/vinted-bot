@@ -128,6 +128,10 @@ class Vinted:
                 try:
                     data = r.json()
                     items = data.get("items", [])
+                    if os.environ.get("DEBUG_ITEMS") and items:
+                        import json as _j
+                        for _it in items[:40]:
+                            print("DEBUGITEM " + _j.dumps(_it, ensure_ascii=False)[:1500])
                     if not items:
                         print(f"  (réponse vide : {r.text[:160]!r})")
                     return domaine, [normaliser(i, domaine) for i in items]
