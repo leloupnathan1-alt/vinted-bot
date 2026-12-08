@@ -184,6 +184,20 @@ def prix_ttc(item, p):
     return round(p + 0.70 + p * 0.05, 2)
 
 
+LOURD = ("doudoune", "manteau", "parka", "veste", "blouson", "sweat", "hoodie", "pull", "polaire", "jacket")
+BOOTS = ("ugg", "boots", "bottes", "dr martens", "doc martens", "timberland")
+
+
+def frais_port_estimes(item, categorie=None):
+    """Estimation du port en point relais (Mondial Relay / Vinted Go) selon le type d'article."""
+    t = (item.get("title") or "").lower() + " " + str(item.get("brand_title") or "").lower()
+    if categorie == "chaussures" or any(m in t for m in BOOTS):
+        return 6.90, "colis lourd (boots)"
+    if categorie in ("sneakers", "outdoor") or any(m in t for m in LOURD):
+        return 5.50, "colis moyen"
+    return 3.50, "petit colis"
+
+
 def _photos(item):
     urls = []
     for ph in [item.get("photo")] + list(item.get("photos") or []):
@@ -257,11 +271,20 @@ def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire, fils=N
         {"name": "💎 État", "value": str(item.get("status") or "—"), "inline": False},
         {"name": "💰 Prix", "value": f"{_eur_fr(p)} | ≈ {_eur_fr(prix_ttc(item, p))} (TTC)", "inline": False},
     ]
+    port, type_colis = frais_port_estimes(item, categorie)
+    total = round(prix_ttc(item, p) + port, 2)
+    champs.append({"name": "📦 Livraison estimée", "value": f"≈ {_eur_fr(port)} ({type_colis}, point relais)", "inline": False})
+    champs.append({"name": "🧾 Total à payer estimé", "value": f"**≈ {_eur_fr(total)}**", "inline": False})
     if mediane:
         reduc = round((1 - p / mediane) * 100)
         if reduc > 0:
             champs.append({"name": "📊 Prix moyen de la recherche",
                            "value": f"{_eur_fr(mediane)} → **-{reduc} %**", "inline": False})
+        marge = round(mediane - total, 2)
+        champs.append({"name": "📈 Marge si revendu au prix moyen",
+                       "value": (f"**+{_eur_fr(marge)}** ✅" if marge >= 5 else
+                                 f"{'+' if marge >= 0 else ''}{_eur_fr(marge)} ⚠️ faible"),
+                       "inline": False})
 
     titre = (item.get("title") or "Annonce")[:240]
     embed = {
