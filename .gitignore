@@ -1,5 +1,6 @@
 __pycache__/
 webhook.txt
+bot_token.txt
 seen.json
 suivi.json
 fils.json

@@ -5,7 +5,7 @@ import time
 import urllib.request
 
 DEPOT = "leloupnathan1-alt/vinted-bot"
-FICHIERS = ["bot.py", "analyse.py", "lancer.py"]
+FICHIERS = ["bot.py", "analyse.py", "lancer.py", "serveur_discord.py"]
 
 # On prend toujours la toute dernière version (sans cache)
 try:

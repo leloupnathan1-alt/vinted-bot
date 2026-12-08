@@ -33,6 +33,25 @@ with open("webhook.txt", "w", encoding="utf-8") as f:
     f.write(url)
 os.environ["DISCORD_WEBHOOK_URL"] = url
 
+# Fichiers dont le bot a besoin (téléchargés s'ils manquent)
+BASE = "https://raw.githubusercontent.com/leloupnathan1-alt/vinted-bot/main/"
+for nom in ("serveur_discord.py",):
+    if not os.path.exists(nom):
+        import urllib.request
+        urllib.request.urlretrieve(BASE + nom, nom)
+
+# Compte bot Discord : range les annonces dans tous les salons (facultatif)
+if os.path.exists("bot_token.txt"):
+    with open("bot_token.txt", encoding="utf-8") as f:
+        jeton = f.read().strip()
+else:
+    jeton = input("\n🤖 Colle le token du bot Discord pour ranger les annonces dans les salons\n"
+                  "   (ou appuie juste sur Entrée pour tout envoyer dans un seul salon) :\n").strip()
+    with open("bot_token.txt", "w", encoding="utf-8") as f:
+        f.write(jeton)
+if jeton:
+    os.environ["DISCORD_BOT_TOKEN"] = jeton
+
 import bot  # noqa: E402
 
 if "--rapport" in sys.argv:
