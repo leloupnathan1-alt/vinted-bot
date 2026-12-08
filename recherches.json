@@ -1,18 +1,82 @@
 [
   {
     "nom": "Nike Air Force 1",
-    "lien": "https://www.vinted.fr/catalog?search_text=air%20force%201&order=newest_first",
+    "lien": "https://www.vinted.fr/catalog?search_text=nike%20air%20force%201&order=newest_first",
+    "prix_max": 20,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true
+  },
+  {
+    "nom": "Nike Dunk Low",
+    "lien": "https://www.vinted.fr/catalog?search_text=nike%20dunk%20low&order=newest_first",
+    "prix_max": 25,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true
+  },
+  {
+    "nom": "Adidas Samba",
+    "lien": "https://www.vinted.fr/catalog?search_text=adidas%20samba&order=newest_first",
+    "prix_max": 25,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true
+  },
+  {
+    "nom": "New Balance",
+    "lien": "https://www.vinted.fr/catalog?search_text=new%20balance&order=newest_first",
+    "prix_max": 25,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true
+  },
+  {
+    "nom": "Carhartt vestes",
+    "lien": "https://www.vinted.fr/catalog?search_text=carhartt%20veste&order=newest_first",
     "prix_max": 30,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
     "active": true
   },
   {
-    "nom": "Doudounes The North Face",
+    "nom": "The North Face doudounes",
     "lien": "https://www.vinted.fr/catalog?search_text=north%20face%20doudoune&order=newest_first",
-    "prix_max": 60,
-    "seulement_bonnes_affaires": true,
-    "reduction_min_pourcent": 35,
+    "prix_max": 50,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true
+  },
+  {
+    "nom": "Ralph Lauren pulls et polos",
+    "lien": "https://www.vinted.fr/catalog?search_text=ralph%20lauren&order=newest_first",
+    "prix_max": 12,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true
+  },
+  {
+    "nom": "Levi's 501",
+    "lien": "https://www.vinted.fr/catalog?search_text=levis%20501&order=newest_first",
+    "prix_max": 12,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true
+  },
+  {
+    "nom": "Stüssy",
+    "lien": "https://www.vinted.fr/catalog?search_text=stussy&order=newest_first",
+    "prix_max": 20,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true
+  },
+  {
+    "nom": "Sézane",
+    "lien": "https://www.vinted.fr/catalog?search_text=sezane&order=newest_first",
+    "prix_max": 25,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
     "active": true
   }
 ]
