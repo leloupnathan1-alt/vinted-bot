@@ -19,6 +19,7 @@ STRUCTURE = [
     ]),
     ("🛍️ ANNONCES", [
         ("toutes", "🚨-toutes-les-annonces", "Toutes les nouvelles annonces repérées"),
+        ("pepites", "⭐-pépites-8-sur-10", "Uniquement les annonces notées 8/10 ou plus, avec notification"),
         ("affaires", "🔥-bonnes-affaires", "Au moins 30 % moins cher que le prix moyen"),
         ("petits", "💸-moins-de-10-euros", "Les annonces à 10 € ou moins"),
         ("neuf", "🏷️-neuf-avec-étiquette", "Articles neufs avec étiquette : faciles à revendre"),
@@ -316,3 +317,43 @@ def poster_top(serveur):
         "title": "🏆 Les 10 meilleures affaires du jour",
         "description": "\n".join(lignes)[:4000],
         "color": 0xF1C40F}]})
+
+
+# ---------- nettoyage des salons très actifs ----------
+A_NETTOYER = ("toutes", "petits", "taillesl", "neuf")
+JOURS_GARDES = 3
+
+
+def _snowflake(ts):
+    return str((int(ts * 1000) - 1420070400000) << 22)
+
+
+def nettoyer(serveur, toutes_les_heures=6):
+    """Efface les annonces de plus de 3 jours dans les salons qui reçoivent beaucoup de messages."""
+    maintenant = time.time()
+    if maintenant - serveur.etat.get("dernier_nettoyage", 0) < toutes_les_heures * 3600:
+        return
+    serveur.etat["dernier_nettoyage"] = maintenant
+    cles = list(A_NETTOYER) + [k for k in serveur.etat["salons"] if k.startswith(("cat:", "page:"))]
+    limite = _snowflake(maintenant - JOURS_GARDES * 86400)
+    trop_vieux = maintenant - 13.5 * 86400  # Discord n'efface en masse que < 14 jours
+    total = 0
+    for cle in cles:
+        cid = serveur.etat["salons"].get(cle)
+        if not cid:
+            continue
+        for _ in range(5):  # 500 messages max par salon et par nettoyage
+            r = serveur._req("GET", f"/channels/{cid}/messages?limit=100&before={limite}")
+            if r.status_code != 200 or not r.json():
+                break
+            ids = [m["id"] for m in r.json()
+                   if ((int(m["id"]) >> 22) + 1420070400000) / 1000 > trop_vieux]
+            if len(ids) >= 2:
+                serveur._req("POST", f"/channels/{cid}/messages/bulk-delete", json={"messages": ids})
+            elif len(ids) == 1:
+                serveur._req("DELETE", f"/channels/{cid}/messages/{ids[0]}")
+            total += len(ids)
+            if len(r.json()) < 100 or not ids:
+                break
+    if total:
+        print(f"🧹 {total} anciennes annonces effacées")

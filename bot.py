@@ -242,6 +242,32 @@ def refuser(item, total, mediane, bonne, marques=None):
     return None
 
 
+TAILLES_GRANDES = {"L", "XL", "XXL", "XXXL", "2XL", "3XL"}
+DELAIS = {}  # délai médian de revente (h) par recherche, rempli au début de chaque passage
+
+
+def note_sur_10(item, p, total, mediane, nom_recherche):
+    """Note l'intérêt de l'annonce pour l'achat-revente."""
+    n = 0
+    if mediane:
+        reduc = (1 - p / mediane) * 100
+        n += 4 if reduc >= 50 else 3 if reduc >= 30 else 2 if reduc >= 15 else 1 if reduc > 0 else 0
+        marge = mediane - total
+        n += 3 if marge >= 30 else 2 if marge >= 15 else 1 if marge >= 5 else 0
+    etat = str(item.get("status") or "").lower()
+    n += 2 if "avec étiquette" in etat else 1 if ("sans étiquette" in etat or "très bon" in etat) else 0
+    if str(item.get("size_title") or "").strip().upper() in TAILLES_GRANDES:
+        n += 1
+    d = DELAIS.get(nom_recherche)
+    if d is not None and d <= 48:
+        n += 1
+    return min(10, n)
+
+
+def _duree_h(h):
+    return f"{round(h)} h" if h < 48 else f"{round(h / 24)} jours"
+
+
 def _photos(item):
     urls = []
     for ph in [item.get("photo")] + list(item.get("photos") or []):
@@ -319,6 +345,10 @@ def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire, fils=N
     total = round(prix_ttc(item, p) + port, 2)
     champs.append({"name": "📦 Livraison estimée", "value": f"≈ {_eur_fr(port)} ({type_colis}, point relais)", "inline": False})
     champs.append({"name": "🧾 Total à payer estimé", "value": f"**≈ {_eur_fr(total)}**", "inline": False})
+    note = note_sur_10(item, p, total, mediane, nom_recherche)
+    champs.insert(0, {"name": "⭐ Note", "value": f"**{note}/10** " + "★" * (note // 2) + "☆" * (5 - note // 2), "inline": False})
+    if DELAIS.get(nom_recherche) is not None:
+        champs.append({"name": "⏱️ Se revend en moyenne en", "value": _duree_h(DELAIS[nom_recherche]), "inline": False})
     if mediane:
         reduc = round((1 - p / mediane) * 100)
         if reduc > 0:
@@ -370,6 +400,9 @@ def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire, fils=N
             serveur_discord.noter_top(serveur.etat, item, round((1 - p / mediane) * 100), p, nom_recherche)
         for cle in serveur_discord.router(item, bonne_affaire, p, categorie, nom_recherche):
             serveur.poster(cle, payload)
+        if note >= 8:
+            serveur.poster("pepites", dict(payload, content=f"@everyone ⭐ Pépite {note}/10 !",
+                                           allowed_mentions={"parse": ["everyone"]}))
         if not serveur.poster("page:" + (page or nom_recherche), payload):
             serveur.poster_marque(nom_recherche, payload)  # secours : fil du forum
         time.sleep(0.3)
@@ -413,6 +446,8 @@ def main():
 
     vinted = Vinted()
     suivi = analyse.charger()
+    DELAIS.clear()
+    DELAIS.update(analyse.delais_par_recherche(suivi))
     for rech in recherches:
         if not rech.get("active", True):
             continue
@@ -474,6 +509,12 @@ def main():
         json.dump(seen, f)
     with open(FILS_FILE, "w", encoding="utf-8") as f:
         json.dump(fils, f, ensure_ascii=False)
+
+    if serveur is not None:
+        try:
+            serveur_discord.nettoyer(serveur)
+        except Exception as e:
+            print(f"(nettoyage impossible : {e})")
 
     # Analyse : vérifie les ventes, puis rapport à l'heure prévue
     analyse.verifier(suivi, vinted._session)

@@ -287,3 +287,12 @@ def envoyer_rapport(d, webhook, serveur=None):
         r = requests.post(webhook, json={"username": "Vinted Bot — Analyse", "embeds": embeds[:10]}, timeout=20)
         print(f"Rapport envoyé (Discord : {r.status_code})")
     d["dernier_rapport"] = datetime.now(PARIS).date().isoformat()
+
+
+def delais_par_recherche(d, mini=3):
+    """Délai médian de revente (en heures) pour chaque recherche, si assez de ventes vues."""
+    groupes = {}
+    for v in d.get("annonces", {}).values():
+        if v.get("etat") == "vendu" and "fin" in v:
+            groupes.setdefault(v["r"], []).append(max(60, v["fin"] - v["vu"]) / 3600)
+    return {r: statistics.median(x) for r, x in groupes.items() if len(x) >= mini}
