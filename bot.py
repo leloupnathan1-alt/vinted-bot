@@ -119,7 +119,10 @@ class Vinted:
                 continue
             if r.status_code == 200:
                 try:
-                    items = r.json().get("items", [])
+                    data = r.json()
+                    items = data.get("items", [])
+                    if not items:
+                        print(f"  (réponse vide : {r.text[:160]!r})")
                     return domaine, [normaliser(i, domaine) for i in items]
                 except ValueError:
                     pass
