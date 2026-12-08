@@ -5,6 +5,7 @@ dans un salon Discord (via webhook). Repère les "bonnes affaires" :
 annonces nettement moins chères que le prix médian de la recherche.
 """
 import json
+import re
 import os
 import statistics
 import sys
@@ -196,6 +197,33 @@ def frais_port_estimes(item, categorie=None):
     if categorie in ("sneakers", "outdoor") or any(m in t for m in LOURD):
         return 5.50, "colis moyen"
     return 3.50, "petit colis"
+
+
+# ---------- Filtre qualité ----------
+MOTS_FAUX = ("réplique", "replique", "replica", "inspiré", "inspire", "inspired", "copie", "fake",
+             "dupe", "imitation", "contrefa", "style ", "type ", "façon ", "facon ")
+MOTS_ENFANT = ("enfant", "bébé", "bebe", "kids", "kid ", "junior", "fille", "garçon", "garcon",
+               "baby", "naissance", "youth", " gs", "(gs)", "toddler")
+MOTS_ABIME = ("trou", "troué", "tache", "taché", "abîmé", "abime", "déchiré", "dechire",
+              "défaut", "defaut", "pour pièces", "hs ", "cassé", "casse")
+RE_TAILLE_ENFANT = re.compile(r"\b(\d{1,2}\s?(ans|mois|m)|\d{1,2}t|\d{2,3}\s?cm)\b", re.I)
+MARGE_MIN = 5.0  # en euros, si on connaît le prix moyen
+
+
+def refuser(item, total, mediane, bonne):
+    """Renvoie la raison du refus, ou None si l'annonce est intéressante."""
+    titre = " " + (item.get("title") or "").lower() + " "
+    taille = str(item.get("size_title") or "").lower()
+    etat = str(item.get("status") or "").lower()
+    if any(m in titre for m in MOTS_FAUX):
+        return "faux possible"
+    if any(m in titre for m in MOTS_ENFANT) or RE_TAILLE_ENFANT.search(taille) or "ans" in taille:
+        return "enfant"
+    if "satisfaisant" in etat or any(m in titre for m in MOTS_ABIME):
+        return "abîmé"
+    if mediane and not bonne and (mediane - total) < MARGE_MIN:
+        return "marge faible"
+    return None
 
 
 def _photos(item):
@@ -394,6 +422,7 @@ def main():
             i["_vu"] = time.time()
 
         postes = 0
+        refus = {}
         for item in nouveaux:
             p = prix(item)
             if p is None or (prix_max is not None and p > prix_max):
@@ -402,6 +431,11 @@ def main():
                 continue  # annonce à l'étranger, souvent impossible à acheter depuis la France
             bonne = bool(mediane and p <= mediane * (1 - reduc_min / 100))
             if que_affaires and not bonne:
+                continue
+            total = prix_ttc(item, p) + frais_port_estimes(item, rech.get("categorie"))[0]
+            raison = refuser(item, total, mediane, bonne)
+            if raison:
+                refus[raison] = refus.get(raison, 0) + 1
                 continue
             if premier_passage:
                 continue  # 1er lancement : on mémorise sans spammer
@@ -413,6 +447,8 @@ def main():
 
         ids = [i["id"] for i in items if "id" in i]
         seen[nom] = (ids + [x for x in seen.get(nom, []) if x not in ids])[:500]
+        if refus:
+            print("  écartées : " + ", ".join(f"{n} {r}" for r, n in refus.items()))
         print(f"  {len(items)} annonces lues, {postes} envoyées sur Discord"
               + (" (1er passage : mémorisation)" if premier_passage else ""))
         time.sleep(1)
