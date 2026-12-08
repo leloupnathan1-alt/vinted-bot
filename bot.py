@@ -149,6 +149,11 @@ def prix(item):
         return None
 
 
+def devise(item):
+    p = item.get("price")
+    return (p.get("currency_code") if isinstance(p, dict) else None) or "EUR"
+
+
 def prix_total(item):
     p = item.get("total_item_price")
     if isinstance(p, dict):
@@ -358,6 +363,8 @@ def main():
             p = prix(item)
             if p is None or (prix_max is not None and p > prix_max):
                 continue
+            if devise(item) != "EUR":
+                continue  # annonce à l'étranger, souvent impossible à acheter depuis la France
             bonne = bool(mediane and p <= mediane * (1 - reduc_min / 100))
             if que_affaires and not bonne:
                 continue
