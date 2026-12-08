@@ -35,14 +35,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - run: python test_marche.py || true
       - run: python bot.py
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_WEBHOOK_MARQUES: ${{ secrets.DISCORD_WEBHOOK_MARQUES }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           FORCER_RAPPORT: ${{ inputs.rapport }}
-          DEBUG_ITEMS: "1"
       - name: Sauvegarder la mémoire du bot
         if: always()
         uses: actions/cache/save@v4

@@ -128,12 +128,6 @@ class Vinted:
                 try:
                     data = r.json()
                     items = data.get("items", [])
-                    if os.environ.get("DEBUG_ITEMS") and items:
-                        import json as _j
-                        for _it in items[:15]:
-                            _p = {k: v for k, v in _it.items() if k not in ("photo", "photos", "item_box")}
-                            _p["_keys"] = sorted(_it.keys())
-                            print("DEBUGITEM " + _j.dumps(_p, ensure_ascii=False)[:2500])
                     if not items:
                         print(f"  (réponse vide : {r.text[:160]!r})")
                     return domaine, [normaliser(i, domaine) for i in items]
@@ -170,8 +164,11 @@ def prix_total(item):
         return None
 
 
-def _eur_fr(x):
-    return f"{x:,.2f} €".replace(",", " ").replace(".", ",")
+SYMBOLES = {"EUR": "€", "USD": "$", "GBP": "£", "PLN": "zł", "CZK": "Kč", "SEK": "kr", "DKK": "kr"}
+
+
+def _eur_fr(x, cur="EUR"):
+    return f"{x:,.2f} {SYMBOLES.get(cur, cur)}".replace(",", " ").replace(".", ",", 1)
 
 
 def prix_ttc(item, p):
