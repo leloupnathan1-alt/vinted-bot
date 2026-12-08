@@ -56,7 +56,12 @@ class Vinted:
     def _session(self, domaine, neuve=False):
         if neuve or domaine not in self.sessions:
             s = requests.Session()
-            s.headers.update({"User-Agent": UA, "Accept-Language": "fr-FR,fr;q=0.9"})
+            s.headers.update({
+                "User-Agent": UA,
+                "Accept-Language": "fr-FR,fr;q=0.9",
+                "Accept": "application/json, text/plain, */*",
+                "Accept-Encoding": "gzip, deflate",  # pas de brotli (illisible sur iPhone)
+            })
             s.get(domaine, timeout=20)  # récupère les cookies de session
             self.sessions[domaine] = s
         return self.sessions[domaine]
@@ -72,7 +77,13 @@ class Vinted:
                 time.sleep(3)
                 continue
             if r.status_code == 200:
-                return domaine, r.json().get("items", [])
+                try:
+                    return domaine, r.json().get("items", [])
+                except ValueError:
+                    debut = r.text[:120].replace("\n", " ")
+                    print(f"  Réponse illisible de Vinted (essai {essai + 1}) : {debut!r}")
+                    time.sleep(3)
+                    continue
             print(f"  Vinted a répondu {r.status_code} (essai {essai + 1})")
             time.sleep(3)
         return domaine, None
