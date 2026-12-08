@@ -350,7 +350,7 @@ def main():
         seen[nom] = (ids + [x for x in seen.get(nom, []) if x not in ids])[:500]
         print(f"  {len(items)} annonces lues, {postes} envoyées sur Discord"
               + (" (1er passage : mémorisation)" if premier_passage else ""))
-        time.sleep(2)
+        time.sleep(1)
 
     with open(SEEN_FILE, "w", encoding="utf-8") as f:
         json.dump(seen, f)
