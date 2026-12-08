@@ -16,9 +16,13 @@ import requests
 import analyse
 
 WEBHOOK = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+# Webhook d'un salon Forum : le bot y crée un fil par marque (facultatif)
+WEBHOOK_MARQUES = os.environ.get("DISCORD_WEBHOOK_MARQUES", "").strip()
+FILS_FILE = "fils.json"
+FIL_AFFAIRES = "🔥 Bonnes affaires"
 CONFIG_FILE = "recherches.json"
 SEEN_FILE = "seen.json"
-MAX_POSTS_PAR_RECHERCHE = 30  # évite d'inonder le salon
+MAX_POSTS_PAR_RECHERCHE = 40  # évite d'inonder le salon
 
 UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -173,27 +177,55 @@ def _photos(item):
     return urls[:4]
 
 
-def _poster(payload):
-    """Envoie sur Discord avec les boutons ; sans boutons si Discord les refuse."""
+def _poster(payload, webhook=None, thread_id=None, thread_name=None):
+    """Envoie sur Discord (boutons si possible). Renvoie le message créé, ou None."""
+    webhook = webhook or WEBHOOK
     for avec_boutons in (True, False):
         data = dict(payload)
-        url = WEBHOOK + ("?with_components=true" if avec_boutons else "")
-        if not avec_boutons:
+        params = {"wait": "true"}
+        if avec_boutons:
+            params["with_components"] = "true"
+        else:
             data.pop("components", None)
+        if thread_id:
+            params["thread_id"] = thread_id
+        if thread_name:
+            data["thread_name"] = thread_name[:100]
+        r = None
         for _ in range(3):
-            r = requests.post(url, json=data, timeout=20)
+            r = requests.post(webhook, params=params, json=data, timeout=20)
             if r.status_code == 429:
                 time.sleep(float(r.json().get("retry_after", 2)) + 0.5)
                 continue
             break
         if r.status_code < 300:
-            return
-        if r.status_code != 400:
-            print(f"  Discord a répondu {r.status_code}")
-            return
+            try:
+                return r.json()
+            except ValueError:
+                return {}
+        if r.status_code == 400 and avec_boutons:
+            continue  # on réessaie sans les boutons
+        print(f"  Discord a répondu {r.status_code} : {r.text[:120]!r}")
+        return None
+    return None
 
 
-def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire):
+def poster_dans_fil(payload, fils, nom_fil):
+    """Poste dans le fil du salon Forum (le crée au premier message)."""
+    if not WEBHOOK_MARQUES:
+        return
+    fid = fils.get(nom_fil)
+    if fid:
+        msg = _poster(payload, WEBHOOK_MARQUES, thread_id=fid)
+        if msg is not None:
+            return
+        fils.pop(nom_fil, None)  # fil supprimé : on le recrée
+    msg = _poster(payload, WEBHOOK_MARQUES, thread_name=nom_fil)
+    if msg and msg.get("channel_id"):
+        fils[nom_fil] = msg["channel_id"]
+
+
+def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire, fils=None):
     p = prix(item)
     url = item.get("url") or f"{domaine}/items/{item['id']}"
     if url.startswith("/"):
@@ -236,7 +268,7 @@ def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire):
         # Discord regroupe en galerie les embeds qui ont le même lien
         embeds += [{"url": url, "image": {"url": u}} for u in photos[1:]]
 
-    _poster({
+    payload = {
         "username": "Bot Vinted",
         "embeds": embeds,
         "components": [{
@@ -246,8 +278,13 @@ def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire):
                 {"type": 2, "style": 5, "label": "📄 Détails", "url": url},
             ],
         }],
-    })
-    time.sleep(1)
+    }
+    _poster(payload)  # salon « toutes les annonces »
+    if fils is not None:
+        poster_dans_fil(payload, fils, nom_recherche)
+        if bonne_affaire:
+            poster_dans_fil(payload, fils, FIL_AFFAIRES)
+    time.sleep(0.5)
 
 
 def main():
@@ -261,6 +298,12 @@ def main():
             seen = json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
         seen = {}
+
+    try:
+        with open(FILS_FILE, encoding="utf-8") as f:
+            fils = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        fils = {}
 
     vinted = Vinted()
     suivi = analyse.charger()
@@ -301,7 +344,7 @@ def main():
                 continue  # 1er lancement : on mémorise sans spammer
             if postes >= MAX_POSTS_PAR_RECHERCHE:
                 break
-            envoyer_discord(item, domaine, nom, mediane, bonne)
+            envoyer_discord(item, domaine, nom, mediane, bonne, fils)
             postes += 1
 
         ids = [i["id"] for i in items if "id" in i]
@@ -312,6 +355,8 @@ def main():
 
     with open(SEEN_FILE, "w", encoding="utf-8") as f:
         json.dump(seen, f)
+    with open(FILS_FILE, "w", encoding="utf-8") as f:
+        json.dump(fils, f, ensure_ascii=False)
 
     # Analyse : vérifie les ventes, puis rapport à l'heure prévue
     analyse.verifier(suivi, vinted._session)
