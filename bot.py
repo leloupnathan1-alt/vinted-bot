@@ -299,7 +299,9 @@ def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire, fils=N
     }
     if serveur is not None:
         payload.pop("username", None)
-        for cle in serveur_discord.router(item, bonne_affaire, p, categorie):
+        if mediane and p < mediane:
+            serveur_discord.noter_top(serveur.etat, item, round((1 - p / mediane) * 100), p, nom_recherche)
+        for cle in serveur_discord.router(item, bonne_affaire, p, categorie, nom_recherche):
             serveur.poster(cle, payload)
         serveur.poster_marque(nom_recherche, payload)
         time.sleep(0.3)
@@ -401,6 +403,8 @@ def main():
     analyse.verifier(suivi, vinted._session)
     analyse.nettoyer(suivi)
     if analyse.doit_envoyer(suivi) or os.environ.get("FORCER_RAPPORT") == "true":
+        if serveur is not None:
+            serveur_discord.poster_top(serveur)
         analyse.envoyer_rapport(suivi, WEBHOOK, serveur)
     analyse.sauver(suivi)
 
