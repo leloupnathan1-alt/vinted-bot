@@ -285,7 +285,9 @@ def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire, fils=N
         "components": [{
             "type": 1,
             "components": [
-                {"type": 2, "style": 5, "label": "⚡ Acheter sur Vinted", "url": url},
+                {"type": 2, "style": 5, "label": "💳 Payer",
+                 "url": f"{domaine}/transaction/buy/new?source_screen=item&transaction%5Bitem_id%5D={item['id']}"},
+                {"type": 2, "style": 5, "label": "👀 Voir l'annonce", "url": url},
             ] + ([{"type": 2, "style": 5, "label": "👤 Vendeur", "url": vendeur["profile_url"]}]
                  if (vendeur.get("profile_url") or "").startswith("http") else []),
         }],
