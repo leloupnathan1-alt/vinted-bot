@@ -49,3 +49,10 @@ jobs:
             suivi.json
             fils.json
           key: vinted-etat-${{ github.run_id }}
+      - name: Programmer le passage suivant
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 120
+          gh workflow run vinted-bot.yml --ref main -R ${{ github.repository }}
