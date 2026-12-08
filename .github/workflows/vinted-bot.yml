@@ -39,6 +39,7 @@ jobs:
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_WEBHOOK_MARQUES: ${{ secrets.DISCORD_WEBHOOK_MARQUES }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           FORCER_RAPPORT: ${{ inputs.rapport }}
       - name: Sauvegarder la mémoire du bot
         if: always()

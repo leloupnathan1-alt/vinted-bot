@@ -14,12 +14,15 @@ from urllib.parse import urlparse, parse_qs
 import requests
 
 import analyse
+import serveur_discord
 
 WEBHOOK = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
 # Webhook d'un salon Forum : le bot y crée un fil par marque (facultatif)
 WEBHOOK_MARQUES = os.environ.get("DISCORD_WEBHOOK_MARQUES", "").strip()
 FILS_FILE = "fils.json"
 FIL_AFFAIRES = "🔥 Bonnes affaires"
+# Compte bot Discord : le bot organise alors le serveur tout seul (facultatif)
+BOT_TOKEN = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
 CONFIG_FILE = "recherches.json"
 SEEN_FILE = "seen.json"
 MAX_POSTS_PAR_RECHERCHE = 40  # évite d'inonder le salon
@@ -225,7 +228,8 @@ def poster_dans_fil(payload, fils, nom_fil):
         fils[nom_fil] = msg["channel_id"]
 
 
-def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire, fils=None):
+def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire, fils=None,
+                    serveur=None, categorie=None):
     p = prix(item)
     url = item.get("url") or f"{domaine}/items/{item['id']}"
     if url.startswith("/"):
@@ -278,6 +282,13 @@ def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire, fils=N
                  if (vendeur.get("profile_url") or "").startswith("http") else []),
         }],
     }
+    if serveur is not None:
+        payload.pop("username", None)
+        for cle in serveur_discord.router(item, bonne_affaire, p, categorie):
+            serveur.poster(cle, payload)
+        serveur.poster_marque(nom_recherche, payload)
+        time.sleep(0.3)
+        return
     _poster(payload)  # salon « toutes les annonces »
     if fils is not None:
         poster_dans_fil(payload, fils, nom_recherche)
@@ -287,8 +298,8 @@ def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire, fils=N
 
 
 def main():
-    if not WEBHOOK:
-        sys.exit("DISCORD_WEBHOOK_URL manquant (à mettre dans les Secrets GitHub).")
+    if not WEBHOOK and not BOT_TOKEN:
+        sys.exit("DISCORD_WEBHOOK_URL ou DISCORD_BOT_TOKEN manquant (à mettre dans les Secrets GitHub).")
 
     with open(CONFIG_FILE, encoding="utf-8") as f:
         recherches = json.load(f)
@@ -303,6 +314,17 @@ def main():
             fils = json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
         fils = {}
+
+    serveur = None
+    if BOT_TOKEN:
+        try:
+            serveur = serveur_discord.ServeurDiscord(BOT_TOKEN, fils.setdefault("_serveur", {}))
+            serveur.installer()
+        except Exception as e:
+            print(f"⚠️ Organisation du serveur Discord impossible : {e}")
+            serveur = None
+            if not WEBHOOK:
+                sys.exit(1)
 
     vinted = Vinted()
     suivi = analyse.charger()
@@ -343,7 +365,8 @@ def main():
                 continue  # 1er lancement : on mémorise sans spammer
             if postes >= MAX_POSTS_PAR_RECHERCHE:
                 break
-            envoyer_discord(item, domaine, nom, mediane, bonne, fils)
+            envoyer_discord(item, domaine, nom, mediane, bonne, fils,
+                            serveur=serveur, categorie=rech.get("categorie"))
             postes += 1
 
         ids = [i["id"] for i in items if "id" in i]
@@ -361,7 +384,7 @@ def main():
     analyse.verifier(suivi, vinted._session)
     analyse.nettoyer(suivi)
     if analyse.doit_envoyer(suivi) or os.environ.get("FORCER_RAPPORT") == "true":
-        analyse.envoyer_rapport(suivi, WEBHOOK)
+        analyse.envoyer_rapport(suivi, WEBHOOK, serveur)
     analyse.sauver(suivi)
 
 

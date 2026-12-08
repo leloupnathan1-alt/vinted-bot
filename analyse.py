@@ -279,8 +279,11 @@ def construire_rapport(d, now=None):
     return embeds
 
 
-def envoyer_rapport(d, webhook):
+def envoyer_rapport(d, webhook, serveur=None):
     embeds = construire_rapport(d)
-    r = requests.post(webhook, json={"username": "Vinted Bot — Analyse", "embeds": embeds[:10]}, timeout=20)
-    print(f"Rapport envoyé (Discord : {r.status_code})")
+    if serveur is not None and serveur.poster("rapport", {"embeds": embeds[:10]}):
+        print("Rapport envoyé dans #rapport-du-soir")
+    else:
+        r = requests.post(webhook, json={"username": "Vinted Bot — Analyse", "embeds": embeds[:10]}, timeout=20)
+        print(f"Rapport envoyé (Discord : {r.status_code})")
     d["dernier_rapport"] = datetime.now(PARIS).date().isoformat()

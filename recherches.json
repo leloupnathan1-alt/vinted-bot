@@ -5,7 +5,8 @@
     "prix_max": 28,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "sneakers"
   },
   {
     "nom": "Nike Dunk Low",
@@ -13,7 +14,8 @@
     "prix_max": 35,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "sneakers"
   },
   {
     "nom": "Jordan",
@@ -21,7 +23,8 @@
     "prix_max": 35,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "sneakers"
   },
   {
     "nom": "Adidas Samba",
@@ -29,7 +32,8 @@
     "prix_max": 35,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "sneakers"
   },
   {
     "nom": "New Balance",
@@ -37,7 +41,8 @@
     "prix_max": 35,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "sneakers"
   },
   {
     "nom": "Asics",
@@ -45,7 +50,8 @@
     "prix_max": 30,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "sneakers"
   },
   {
     "nom": "Salomon",
@@ -53,7 +59,8 @@
     "prix_max": 45,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "sneakers"
   },
   {
     "nom": "Dr. Martens",
@@ -61,7 +68,8 @@
     "prix_max": 35,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "chaussures"
   },
   {
     "nom": "UGG",
@@ -69,7 +77,8 @@
     "prix_max": 35,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "chaussures"
   },
   {
     "nom": "Carhartt",
@@ -77,7 +86,8 @@
     "prix_max": 35,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "streetwear"
   },
   {
     "nom": "The North Face",
@@ -85,7 +95,8 @@
     "prix_max": 50,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "outdoor"
   },
   {
     "nom": "Stüssy",
@@ -93,7 +104,8 @@
     "prix_max": 25,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "streetwear"
   },
   {
     "nom": "Nike Tech Fleece",
@@ -101,7 +113,8 @@
     "prix_max": 40,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "streetwear"
   },
   {
     "nom": "Arc'teryx",
@@ -109,7 +122,8 @@
     "prix_max": 80,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "outdoor"
   },
   {
     "nom": "Stone Island",
@@ -117,7 +131,8 @@
     "prix_max": 80,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "streetwear"
   },
   {
     "nom": "Patagonia",
@@ -125,7 +140,8 @@
     "prix_max": 40,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "outdoor"
   },
   {
     "nom": "Moncler",
@@ -133,7 +149,8 @@
     "prix_max": 150,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "outdoor"
   },
   {
     "nom": "Canada Goose",
@@ -141,7 +158,8 @@
     "prix_max": 150,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "outdoor"
   },
   {
     "nom": "Ralph Lauren",
@@ -149,7 +167,8 @@
     "prix_max": 18,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "classique"
   },
   {
     "nom": "Lacoste",
@@ -157,7 +176,8 @@
     "prix_max": 20,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "classique"
   },
   {
     "nom": "Tommy Hilfiger",
@@ -165,7 +185,8 @@
     "prix_max": 15,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "classique"
   },
   {
     "nom": "Levi's 501",
@@ -173,7 +194,8 @@
     "prix_max": 18,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "classique"
   },
   {
     "nom": "Adidas vintage",
@@ -181,7 +203,8 @@
     "prix_max": 20,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "streetwear"
   },
   {
     "nom": "Burberry",
@@ -189,7 +212,8 @@
     "prix_max": 60,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "classique"
   },
   {
     "nom": "Sézane",
@@ -197,7 +221,8 @@
     "prix_max": 35,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "femme"
   },
   {
     "nom": "Maje",
@@ -205,7 +230,8 @@
     "prix_max": 30,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "femme"
   },
   {
     "nom": "Sandro",
@@ -213,6 +239,7 @@
     "prix_max": 30,
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
-    "active": true
+    "active": true,
+    "categorie": "femme"
   }
 ]
