@@ -15,13 +15,23 @@ sys.path.insert(0, DOSSIER)
 MINUTES_ENTRE_PASSAGES = 5
 
 try:
-    with open("webhook.txt", encoding="utf-8") as f:
-        os.environ["DISCORD_WEBHOOK_URL"] = f.read().strip()
-except FileNotFoundError:
-    sys.exit("Il manque le fichier webhook.txt (voir le guide).")
+    import requests  # noqa: F401
+except ImportError:
+    print("Installation de requests…")
+    os.system("pip install requests")
 
-if not os.environ["DISCORD_WEBHOOK_URL"].startswith("https://discord.com/api/webhooks/"):
-    sys.exit("webhook.txt ne contient pas un lien de webhook Discord valide.")
+PREFIXES = ("https://discord.com/api/webhooks/", "https://discordapp.com/api/webhooks/")
+url = ""
+if os.path.exists("webhook.txt"):
+    with open("webhook.txt", encoding="utf-8") as f:
+        url = f.read().strip().strip('"').strip()
+while not url.startswith(PREFIXES):
+    url = input("\n👉 Colle l'URL du webhook Discord puis appuie sur Entrée :\n").strip().strip('"').strip()
+    if not url.startswith(PREFIXES):
+        print("❌ Ce n'est pas une URL de webhook Discord. Réessaie.")
+with open("webhook.txt", "w", encoding="utf-8") as f:
+    f.write(url)
+os.environ["DISCORD_WEBHOOK_URL"] = url
 
 import bot  # noqa: E402
 
