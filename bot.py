@@ -64,8 +64,13 @@ class Vinted:
     def chercher(self, lien):
         domaine, params = lien_vers_params(lien)
         for essai in range(2):
-            s = self._session(domaine, neuve=essai > 0)
-            r = s.get(f"{domaine}/api/v2/catalog/items", params=params, timeout=20)
+            try:
+                s = self._session(domaine, neuve=essai > 0)
+                r = s.get(f"{domaine}/api/v2/catalog/items", params=params, timeout=20)
+            except requests.RequestException as e:
+                print(f"  Pas de connexion à Vinted ({type(e).__name__}), essai {essai + 1}")
+                time.sleep(3)
+                continue
             if r.status_code == 200:
                 return domaine, r.json().get("items", [])
             print(f"  Vinted a répondu {r.status_code} (essai {essai + 1})")
