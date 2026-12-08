@@ -13,6 +13,11 @@ from urllib.parse import urlparse, parse_qs
 
 import requests
 
+try:  # journal écrit au fil de l'eau (utile sur le serveur)
+    sys.stdout.reconfigure(line_buffering=True)
+except Exception:
+    pass
+
 import analyse
 import serveur_discord
 
