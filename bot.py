@@ -210,8 +210,24 @@ RE_TAILLE_ENFANT = re.compile(r"\b(\d{1,2}\s?(ans|mois|m)|\d{1,2}t|\d{2,3}\s?cm)
 MARGE_MIN = 5.0  # en euros, si on connaît le prix moyen
 
 
-def refuser(item, total, mediane, bonne):
+def _norm(t):
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(t or "")).encode("ascii", "ignore").decode().lower()
+    return " ".join("".join(c if c.isalnum() or c == " " else " " for c in t).replace(" s ", "s ").split()).replace("levi s", "levis").replace("arc teryx", "arcteryx")
+
+
+def bonne_marque(item, marques):
+    """La marque officielle de l'annonce doit correspondre à celle recherchée."""
+    if not marques:
+        return True
+    m = _norm(item.get("brand_title"))
+    return bool(m) and any(_norm(x) in m for x in marques)
+
+
+def refuser(item, total, mediane, bonne, marques=None):
     """Renvoie la raison du refus, ou None si l'annonce est intéressante."""
+    if not bonne_marque(item, marques):
+        return "autre marque"
     titre = " " + (item.get("title") or "").lower() + " "
     taille = str(item.get("size_title") or "").lower()
     etat = str(item.get("status") or "").lower()
@@ -433,7 +449,7 @@ def main():
             if que_affaires and not bonne:
                 continue
             total = prix_ttc(item, p) + frais_port_estimes(item, rech.get("categorie"))[0]
-            raison = refuser(item, total, mediane, bonne)
+            raison = refuser(item, total, mediane, bonne, rech.get("marque"))
             if raison:
                 refus[raison] = refus.get(raison, 0) + 1
                 continue
