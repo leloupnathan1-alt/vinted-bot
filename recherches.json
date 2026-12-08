@@ -241,5 +241,23 @@
     "reduction_min_pourcent": 30,
     "active": true,
     "categorie": "femme"
+  },
+  {
+    "nom": "Ralph Lauren pyjama",
+    "lien": "https://www.vinted.fr/catalog?search_text=ralph%20lauren%20pyjama&order=newest_first",
+    "prix_max": 12,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true,
+    "categorie": "classique"
+  },
+  {
+    "nom": "Ralph Lauren pantalon",
+    "lien": "https://www.vinted.fr/catalog?search_text=ralph%20lauren%20pantalon&order=newest_first",
+    "prix_max": 15,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true,
+    "categorie": "classique"
   }
 ]
