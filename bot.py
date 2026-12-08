@@ -59,10 +59,11 @@ class Vinted:
             s.headers.update({
                 "User-Agent": UA,
                 "Accept-Language": "fr-FR,fr;q=0.9",
-                "Accept": "application/json, text/plain, */*",
                 "Accept-Encoding": "gzip, deflate",  # pas de brotli (illisible sur iPhone)
             })
-            s.get(domaine, timeout=20)  # récupère les cookies de session
+            # page d'accueil : récupère les cookies de session
+            r0 = s.get(domaine, timeout=20, headers={"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"})
+            print(f"  (accueil Vinted : {r0.status_code}, cookies : {len(s.cookies)})")
             self.sessions[domaine] = s
         return self.sessions[domaine]
 
@@ -71,7 +72,8 @@ class Vinted:
         for essai in range(2):
             try:
                 s = self._session(domaine, neuve=essai > 0)
-                r = s.get(f"{domaine}/api/v2/catalog/items", params=params, timeout=20)
+                r = s.get(f"{domaine}/api/v2/catalog/items", params=params, timeout=20,
+                          headers={"Accept": "application/json, text/plain, */*"})
             except requests.RequestException as e:
                 print(f"  Pas de connexion à Vinted ({type(e).__name__}), essai {essai + 1}")
                 time.sleep(3)
@@ -84,7 +86,8 @@ class Vinted:
                     print(f"  Réponse illisible de Vinted (essai {essai + 1}) : {debut!r}")
                     time.sleep(3)
                     continue
-            print(f"  Vinted a répondu {r.status_code} (essai {essai + 1})")
+            debut = r.text[:100].replace("\n", " ")
+            print(f"  Vinted a répondu {r.status_code} (essai {essai + 1}) : {debut!r}")
             time.sleep(3)
         return domaine, None
 
