@@ -109,15 +109,7 @@ def _lire_json(j):
 
 def statut_annonce(session, domaine, item_id):
     """Renvoie 'vendu', 'supprime', 'en_ligne' ou 'inconnu'."""
-    for chemin in (f"/api/v2/items/{item_id}/details", f"/api/v2/items/{item_id}"):
-        try:
-            r = session.get(domaine + chemin, timeout=15)
-            if r.status_code == 200:
-                etat = _lire_json(r.json())
-                if etat:
-                    return etat
-        except (requests.RequestException, ValueError):
-            pass
+    # L'ancienne API des annonces a disparu : on lit directement la page de l'annonce
     try:
         r = session.get(f"{domaine}/items/{item_id}", timeout=15)
     except requests.RequestException:

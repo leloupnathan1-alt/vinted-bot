@@ -25,14 +25,14 @@ UA = (
     "(KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 )
 
-# Paramètres d'un lien de recherche Vinted -> paramètres de l'API
+# Paramètres d'un lien de recherche Vinted -> paramètres de la nouvelle API (sept. 2026)
 PARAM_MAP = {
-    "catalog[]": "catalog_ids",
-    "brand_ids[]": "brand_ids",
-    "size_ids[]": "size_ids",
-    "status_ids[]": "status_ids",
-    "color_ids[]": "color_ids",
-    "material_ids[]": "material_ids",
+    "catalog[]": "attribute_ids[catalog]",
+    "brand_ids[]": "attribute_ids[brand]",
+    "size_ids[]": "attribute_ids[size]",
+    "status_ids[]": "attribute_ids[status]",
+    "color_ids[]": "attribute_ids[color]",
+    "material_ids[]": "attribute_ids[material]",
 }
 
 
@@ -43,10 +43,39 @@ def lien_vers_params(lien):
     for k, v in q.items():
         if k in PARAM_MAP:
             params[PARAM_MAP[k]] = ",".join(v)
-        elif k in ("search_text", "price_from", "price_to", "currency"):
+        elif k in ("search_text", "price_from", "price_to", "currency", "order"):
             params[k] = v[0]
+    # la nouvelle API refuse les filtres vides
+    params = {k: v for k, v in params.items() if v not in ("", None)}
     domaine = f"{u.scheme or 'https'}://{u.netloc or 'www.vinted.fr'}"
     return domaine, params
+
+
+def hote_api(domaine):
+    """https://www.vinted.fr -> https://api.vinted.fr"""
+    hote = urlparse(domaine).netloc
+    if hote.startswith("www."):
+        hote = hote[4:]
+    return f"https://api.{hote}"
+
+
+def normaliser(item, domaine):
+    """Remet les champs de la nouvelle API dans la forme utilisée par le bot."""
+    titre = item.get("title") or ""
+    box = item.get("item_box") or {}
+    l1, l2 = box.get("first_line"), box.get("second_line") or ""
+    if not item.get("brand_title") and l1 and l1 != titre:
+        item["brand_title"] = l1
+    if " · " in l2:
+        taille, _, etat = l2.partition(" · ")
+        item.setdefault("size_title", taille)
+        item.setdefault("status", etat)
+    elif l2 and not item.get("status"):
+        item["status"] = l2
+    url = item.get("url") or ""
+    if url.startswith("/"):
+        item["url"] = domaine + url
+    return item
 
 
 class Vinted:
@@ -69,23 +98,31 @@ class Vinted:
 
     def chercher(self, lien):
         domaine, params = lien_vers_params(lien)
-        for essai in range(2):
+        url_api = f"{hote_api(domaine)}/svc-catalogue/items"
+        for essai in range(3):
             try:
                 s = self._session(domaine, neuve=essai > 0)
-                r = s.get(f"{domaine}/api/v2/catalog/items", params=params, timeout=20,
-                          headers={"Accept": "application/json, text/plain, */*"})
+                jeton = s.cookies.get("access_token_web")
+                entetes = {
+                    "Accept": "application/json",
+                    "Referer": domaine + "/",
+                    "Origin": domaine,
+                }
+                if jeton:
+                    entetes["Authorization"] = f"Bearer {jeton}"
+                if s.cookies.get("anon_id"):
+                    entetes["x-anon-id"] = s.cookies.get("anon_id")
+                r = s.get(url_api, params=params, timeout=20, headers=entetes)
             except requests.RequestException as e:
                 print(f"  Pas de connexion à Vinted ({type(e).__name__}), essai {essai + 1}")
                 time.sleep(3)
                 continue
             if r.status_code == 200:
                 try:
-                    return domaine, r.json().get("items", [])
+                    items = r.json().get("items", [])
+                    return domaine, [normaliser(i, domaine) for i in items]
                 except ValueError:
-                    debut = r.text[:120].replace("\n", " ")
-                    print(f"  Réponse illisible de Vinted (essai {essai + 1}) : {debut!r}")
-                    time.sleep(3)
-                    continue
+                    pass
             debut = r.text[:100].replace("\n", " ")
             print(f"  Vinted a répondu {r.status_code} (essai {essai + 1}) : {debut!r}")
             time.sleep(3)
