@@ -12,7 +12,7 @@ DOSSIER = os.path.dirname(os.path.abspath(__file__))
 os.chdir(DOSSIER)
 sys.path.insert(0, DOSSIER)
 
-MINUTES_ENTRE_PASSAGES = 5
+MINUTES_ENTRE_PASSAGES = 2
 
 try:
     import requests  # noqa: F401

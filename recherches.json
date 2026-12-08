@@ -78,5 +78,53 @@
     "seulement_bonnes_affaires": false,
     "reduction_min_pourcent": 30,
     "active": true
+  },
+  {
+    "nom": "Tommy Hilfiger",
+    "lien": "https://www.vinted.fr/catalog?search_text=tommy%20hilfiger&order=newest_first",
+    "prix_max": 12,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true
+  },
+  {
+    "nom": "Lacoste",
+    "lien": "https://www.vinted.fr/catalog?search_text=lacoste&order=newest_first",
+    "prix_max": 15,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true
+  },
+  {
+    "nom": "Nike Tech Fleece",
+    "lien": "https://www.vinted.fr/catalog?search_text=nike%20tech%20fleece&order=newest_first",
+    "prix_max": 30,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true
+  },
+  {
+    "nom": "Arc'teryx",
+    "lien": "https://www.vinted.fr/catalog?search_text=arcteryx&order=newest_first",
+    "prix_max": 60,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true
+  },
+  {
+    "nom": "Stone Island",
+    "lien": "https://www.vinted.fr/catalog?search_text=stone%20island&order=newest_first",
+    "prix_max": 60,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true
+  },
+  {
+    "nom": "Adidas vintage",
+    "lien": "https://www.vinted.fr/catalog?search_text=adidas%20vintage&order=newest_first",
+    "prix_max": 15,
+    "seulement_bonnes_affaires": false,
+    "reduction_min_pourcent": 30,
+    "active": true
   }
 ]

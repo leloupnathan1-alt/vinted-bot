@@ -18,7 +18,7 @@ import analyse
 WEBHOOK = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
 CONFIG_FILE = "recherches.json"
 SEEN_FILE = "seen.json"
-MAX_POSTS_PAR_RECHERCHE = 15  # évite d'inonder le salon
+MAX_POSTS_PAR_RECHERCHE = 30  # évite d'inonder le salon
 
 UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -149,42 +149,101 @@ def prix_total(item):
         return None
 
 
+def _eur_fr(x):
+    return f"{x:,.2f} €".replace(",", " ").replace(".", ",")
+
+
+def prix_ttc(item, p):
+    """Prix avec la protection acheteur (0,70 € + 5 %), ou celui donné par Vinted."""
+    total = prix_total(item)
+    if total and total > p:
+        return total
+    return round(p + 0.70 + p * 0.05, 2)
+
+
+def _photos(item):
+    urls = []
+    for ph in [item.get("photo")] + list(item.get("photos") or []):
+        u = (ph or {}).get("url") or (ph or {}).get("full_size_url")
+        if u and u not in urls:
+            urls.append(u)
+    return urls[:4]
+
+
+def _poster(payload):
+    """Envoie sur Discord avec les boutons ; sans boutons si Discord les refuse."""
+    for avec_boutons in (True, False):
+        data = dict(payload)
+        url = WEBHOOK + ("?with_components=true" if avec_boutons else "")
+        if not avec_boutons:
+            data.pop("components", None)
+        for _ in range(3):
+            r = requests.post(url, json=data, timeout=20)
+            if r.status_code == 429:
+                time.sleep(float(r.json().get("retry_after", 2)) + 0.5)
+                continue
+            break
+        if r.status_code < 300:
+            return
+        if r.status_code != 400:
+            print(f"  Discord a répondu {r.status_code}")
+            return
+
+
 def envoyer_discord(item, domaine, nom_recherche, mediane, bonne_affaire):
     p = prix(item)
-    total = prix_total(item)
     url = item.get("url") or f"{domaine}/items/{item['id']}"
     if url.startswith("/"):
         url = domaine + url
-    photo = (item.get("photo") or {}).get("url")
+    achat = f"{domaine}/transaction/buy/new?source_screen=item&transaction%5Bitem_id%5D={item['id']}"
+    vendeur = item.get("user") or {}
+    ts = int(item.get("_vu") or time.time())
 
-    champs = [{"name": "💶 Prix", "value": f"{p:.2f} €", "inline": True}]
-    if total and total != p:
-        champs.append({"name": "🛡️ Avec protection", "value": f"{total:.2f} €", "inline": True})
-    if item.get("size_title"):
-        champs.append({"name": "📏 Taille", "value": item["size_title"], "inline": True})
-    if item.get("brand_title"):
-        champs.append({"name": "🏷️ Marque", "value": item["brand_title"], "inline": True})
-    if item.get("status"):
-        champs.append({"name": "✨ État", "value": str(item["status"]), "inline": True})
+    champs = [
+        {"name": "⏳ Publié", "value": f"<t:{ts}:R>", "inline": False},
+        {"name": "🏷️ Marque", "value": item.get("brand_title") or "—", "inline": False},
+        {"name": "📏 Taille", "value": item.get("size_title") or "—", "inline": False},
+        {"name": "💎 État", "value": str(item.get("status") or "—"), "inline": False},
+        {"name": "💰 Prix", "value": f"{_eur_fr(p)} | ≈ {_eur_fr(prix_ttc(item, p))} (TTC)", "inline": False},
+    ]
     if mediane:
         reduc = round((1 - p / mediane) * 100)
-        champs.append({"name": "📊 Prix moyen", "value": f"{mediane:.2f} € ({reduc:+d} %)".replace("+-", "-"), "inline": True})
+        if reduc > 0:
+            champs.append({"name": "📊 Prix moyen de la recherche",
+                           "value": f"{_eur_fr(mediane)} → **-{reduc} %**", "inline": False})
 
-    titre = item.get("title", "Annonce")[:240]
+    titre = (item.get("title") or "Annonce")[:240]
     embed = {
-        "title": ("🔥 BONNE AFFAIRE — " if bonne_affaire else "") + titre,
+        "title": ("🔥 " if bonne_affaire else "") + titre,
         "url": url,
-        "color": 0xFF4500 if bonne_affaire else 0x09B1BA,
+        "color": 0xFF4500 if bonne_affaire else 0x1ABC9C,
         "fields": champs,
-        "footer": {"text": f"Recherche : {nom_recherche}"},
+        "footer": {"text": f"Bot Vinted | {nom_recherche}"},
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
-    if photo:
-        embed["image"] = {"url": photo}
+    if vendeur.get("login"):
+        embed["author"] = {"name": f"👤 {vendeur['login']}",
+                           "url": vendeur.get("profile_url") or url}
+        if (vendeur.get("photo") or {}).get("url"):
+            embed["author"]["icon_url"] = vendeur["photo"]["url"]
+    photos = _photos(item)
+    embeds = [embed]
+    if photos:
+        embed["image"] = {"url": photos[0]}
+        # Discord regroupe en galerie les embeds qui ont le même lien
+        embeds += [{"url": url, "image": {"url": u}} for u in photos[1:]]
 
-    r = requests.post(WEBHOOK, json={"username": "Vinted Bot", "embeds": [embed]}, timeout=20)
-    if r.status_code == 429:  # limite Discord : on attend et on réessaie
-        time.sleep(float(r.json().get("retry_after", 2)) + 0.5)
-        requests.post(WEBHOOK, json={"username": "Vinted Bot", "embeds": [embed]}, timeout=20)
+    _poster({
+        "username": "Bot Vinted",
+        "embeds": embeds,
+        "components": [{
+            "type": 1,
+            "components": [
+                {"type": 2, "style": 5, "label": "⚡ Acheter", "url": achat},
+                {"type": 2, "style": 5, "label": "📄 Détails", "url": url},
+            ],
+        }],
+    })
     time.sleep(1)
 
 
@@ -224,6 +283,8 @@ def main():
         deja_vus = set(seen.get(nom, []))
         premier_passage = nom not in seen
         nouveaux = [i for i in items if i.get("id") not in deja_vus]
+        for i in nouveaux:
+            i["_vu"] = time.time()
 
         postes = 0
         for item in nouveaux:
