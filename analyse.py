@@ -7,7 +7,13 @@ import re
 import statistics
 import time
 from datetime import datetime
-from zoneinfo import ZoneInfo
+from datetime import timedelta, timezone
+
+try:
+    from zoneinfo import ZoneInfo
+    PARIS = ZoneInfo("Europe/Paris")
+except Exception:  # iPhone : pas de base de fuseaux horaires
+    PARIS = timezone(timedelta(hours=1))
 
 import requests
 
@@ -22,7 +28,6 @@ MAX_ANNONCES_SUIVIES = 2500      # limite pour garder un fichier léger
 # --------------------------------------------
 
 FICHIER = "suivi.json"
-PARIS = ZoneInfo("Europe/Paris")
 
 
 def charger():
